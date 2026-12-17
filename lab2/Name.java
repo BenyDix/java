@@ -1,34 +1,68 @@
-import java.util.ArrayList;
-import java.util.List;
-
 public class Name {
-    private final String surname;
-    private final String firstName;
-    private final String patronymic;
+    private String surname;
+    private String firstName;
+    private String patronymic;
 
-    public Name(String surname, String firstName, String patronymic) {
-        this.surname = normalize(surname);
-        this.firstName = normalize(firstName);
-        this.patronymic = normalize(patronymic);
-
-        if (this.surname == null && this.firstName == null && this.patronymic == null) {
-            throw new IllegalArgumentException("Нужно указать хотя бы одну часть имени.");
-        }
+    public Name(String firstName) {
+        setParts(null, firstName, null);
     }
 
-    private static String normalize(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            return null;
+    public Name(String surname, String firstName) {
+        setParts(surname, firstName, null);
+    }
+
+    public Name(String surname, String firstName, String patronymic) {
+        setParts(surname, firstName, patronymic);
+    }
+
+    private void setParts(String surname, String firstName, String patronymic) {
+        if (surname == null || surname.trim().isEmpty()) {
+            this.surname = null;
+        } else {
+            this.surname = surname.trim();
         }
-        return value.trim();
+
+        if (firstName == null || firstName.trim().isEmpty()) {
+            this.firstName = null;
+        } else {
+            this.firstName = firstName.trim();
+        }
+
+        if (patronymic == null || patronymic.trim().isEmpty()) {
+            this.patronymic = null;
+        } else {
+            this.patronymic = patronymic.trim();
+        }
+
+        if (this.surname == null && this.firstName == null
+                && this.patronymic == null) {
+            throw new IllegalArgumentException(
+                    "Нужно указать хотя бы одну часть имени.");
+        }
     }
 
     @Override
     public String toString() {
-        List<String> parts = new ArrayList<>();
-        if (surname != null) parts.add(surname);
-        if (firstName != null) parts.add(firstName);
-        if (patronymic != null) parts.add(patronymic);
-        return String.join(" ", parts);
+        String result = "";
+
+        if (surname != null) {
+            result = surname;
+        }
+
+        if (firstName != null) {
+            if (!result.isEmpty()) {
+                result += " ";
+            }
+            result += firstName;
+        }
+
+        if (patronymic != null) {
+            if (!result.isEmpty()) {
+                result += " ";
+            }
+            result += patronymic;
+        }
+
+        return result;
     }
 }

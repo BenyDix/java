@@ -1,56 +1,56 @@
 public class Time {
-    private static final int SECONDS_PER_MINUTE = 60;
-    private static final int SECONDS_PER_HOUR = 3600;
-    private static final int SECONDS_PER_DAY = 86400;
-
-    private final int secondsOfDay;
+    private int secondsOfDay;
 
     public Time(long totalSeconds) {
-        this(normalizeSeconds(totalSeconds));
+        initializeTime(totalSeconds);
     }
 
     public Time(int hours, int minutes, int seconds) {
-        this(toTotalSeconds(hours, minutes, seconds));
+        if (hours < 0 || hours > 23
+                || minutes < 0 || minutes > 59
+                || seconds < 0 || seconds > 59) {
+            throw new IllegalArgumentException("Некорректное время.");
+        }
+
+        long totalSeconds = hours * 3600L + minutes * 60L + seconds;
+        initializeTime(totalSeconds);
     }
 
-    private Time(int secondsOfDay) {
-        this.secondsOfDay = secondsOfDay;
-    }
-
-    private static int normalizeSeconds(long totalSeconds) {
+    private void initializeTime(long totalSeconds) {
         if (totalSeconds < 0) {
-            throw new IllegalArgumentException("Количество секунд не может быть отрицательным.");
+            throw new IllegalArgumentException(
+                    "Количество секунд не может быть отрицательным.");
         }
-        return (int) (totalSeconds % SECONDS_PER_DAY);
-    }
 
-    private static int toTotalSeconds(int hours, int minutes, int seconds) {
-        if (hours < 0 || hours >= 24) {
-            throw new IllegalArgumentException("Часы должны быть от 0 до 23.");
-        }
-        if (minutes < 0 || minutes >= 60) {
-            throw new IllegalArgumentException("Минуты должны быть от 0 до 59.");
-        }
-        if (seconds < 0 || seconds >= 60) {
-            throw new IllegalArgumentException("Секунды должны быть от 0 до 59.");
-        }
-        return hours * SECONDS_PER_HOUR + minutes * SECONDS_PER_MINUTE + seconds;
+        this.secondsOfDay = (int) (totalSeconds % 86400);
     }
 
     public int getHour() {
-        return secondsOfDay / SECONDS_PER_HOUR;
+        return secondsOfDay / 3600;
     }
 
     public int getMinute() {
-        return (secondsOfDay % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE;
+        return (secondsOfDay % 3600) / 60;
     }
 
     public int getSecond() {
-        return secondsOfDay % SECONDS_PER_MINUTE;
+        return secondsOfDay % 60;
     }
 
     @Override
     public String toString() {
-        return String.format("%d:%02d:%02d", getHour(), getMinute(), getSecond());
+        String result = getHour() + ":";
+
+        if (getMinute() < 10) {
+            result += "0";
+        }
+        result += getMinute() + ":";
+
+        if (getSecond() < 10) {
+            result += "0";
+        }
+        result += getSecond();
+
+        return result;
     }
 }
